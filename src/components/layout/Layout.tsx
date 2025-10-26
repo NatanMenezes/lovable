@@ -1,14 +1,28 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { Bell, Search } from "lucide-react";
+import { Bell, Search, LogOut } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+
 interface LayoutProps {
   children: React.ReactNode;
 }
+
 export default function Layout({
   children
 }: LayoutProps) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("userType");
+    localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("userName");
+    navigate("/login");
+  };
+
+  const userName = localStorage.getItem("userName") || "Usuário";
+
   return <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
@@ -31,9 +45,23 @@ export default function Layout({
                 <span className="absolute -top-1 -right-1 h-3 w-3 bg-accent rounded-full"></span>
               </Button>
               
-              <div className="h-8 w-8 bg-gradient-primary rounded-full flex items-center justify-center">
-                <span className="text-xs font-semibold text-white">U</span>
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 bg-gradient-primary rounded-full flex items-center justify-center">
+                  <span className="text-xs font-semibold text-white">
+                    {userName.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <span className="text-sm font-medium hidden sm:inline">{userName}</span>
               </div>
+
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={handleLogout}
+                title="Sair"
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
             </div>
           </header>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { NovoProdutoModal } from "@/components/forms/NovoProdutoModal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,8 +45,13 @@ const produtos = [{
   status: 'normal'
 }];
 export default function Produtos() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const isMobile = useMediaQuery("(max-width: 768px)");
+  
+  const handleProdutoClick = (produtoId: string) => {
+    navigate(`/produtos/${produtoId}`);
+  };
   
   const getStatusBadge = (status: string, estoque: number, estoqueMin: number) => {
     if (estoque <= estoqueMin) {
@@ -176,7 +182,11 @@ export default function Produtos() {
                 </TableHeader>
                 <TableBody>
                   {filteredProdutos.map(produto => (
-                    <TableRow key={produto.id} className="hover:bg-muted/50">
+                    <TableRow 
+                      key={produto.id} 
+                      className="hover:bg-muted/50 cursor-pointer"
+                      onClick={() => handleProdutoClick(produto.id)}
+                    >
                       <TableCell>
                         <div>
                           <p className="font-medium">{produto.nome}</p>
@@ -206,7 +216,7 @@ export default function Produtos() {
                       <TableCell>
                         {getStatusBadge(produto.status, produto.estoque, produto.estoqueMin)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
